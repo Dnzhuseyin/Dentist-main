@@ -1,0 +1,18 @@
+# Bağımlılıklar
+node_modules/
+
+# Sırlar (şifreler, JWT anahtarı) — asla depoya girmez
+.env
+
+# Yerel veritabanı ve WAL dosyaları (hasta verisi içerir)
+clinic.db
+clinic.db-shm
+clinic.db-wal
+*.db
+*.db-shm
+*.db-wal
+
+# İşletim sistemi / araç dosyaları
+.DS_Store
+.abacusai/
+*.log

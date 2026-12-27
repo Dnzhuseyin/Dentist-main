@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0d9488" />
+<title>Randevu Al — Diş Kliniği</title>
+<meta name="description" content="Diş kliniğinden online randevu alın, randevularınızı görüntüleyin ve iptal edin." />
+<link rel="stylesheet" href="/styles.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%B7%3C/text%3E%3C/svg%3E" />
+<style>
+  body {
+    background:
+      radial-gradient(900px 420px at 50% -12%, #ccfbf1 0%, transparent 60%),
+      linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+    min-height: 100vh;
+  }
+  .phone {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 0 80px -40px rgba(15, 23, 42, 0.5);
+    position: relative;
+  }
+  @media (min-width: 520px) {
+    .phone { min-height: calc(100vh - 40px); margin: 20px auto; border-radius: 28px; overflow: hidden; border: 1px solid rgba(255,255,255,.9); }
+  }
+
+  /* ---------- Üst başlık ---------- */
+  .m-head {
+    padding: 22px 20px 18px;
+    background: linear-gradient(140deg, #0b1220 0%, #0f2b3d 55%, #0d5b57 100%);
+    color: #fff;
+    border-radius: 0 0 26px 26px;
+    position: relative;
+    overflow: hidden;
+  }
+  .m-head::after {
+    content: ""; position: absolute; width: 220px; height: 220px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(45, 212, 191, 0.35), transparent 70%);
+    top: -90px; right: -70px;
+  }
+  .m-brand { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
+  .m-mark {
+    width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(135deg, #14b8a6, #0d9488);
+    box-shadow: 0 10px 22px -12px rgba(20, 184, 166, 0.95);
+    flex: none;
+  }
+  .m-mark svg { width: 20px; height: 20px; }
+  .m-brand strong { font-size: 14.5px; display: block; letter-spacing: -0.01em; }
+  .m-brand span { font-size: 11.5px; color: #94a3b8; }
+  .m-head h1 { font-size: 22px; margin-top: 16px; position: relative; z-index: 1; letter-spacing: -0.03em; }
+  .m-head p { font-size: 13px; color: #a7b6c9; margin-top: 4px; position: relative; z-index: 1; }
+
+  /* ---------- İçerik ---------- */
+  .m-body { flex: 1; padding: 18px 16px 96px; display: grid; gap: 14px; align-content: start; }
+
+  .step { display: grid; gap: 12px; }
+  .step-head { display: flex; align-items: center; gap: 10px; }
+  .step-no {
+    width: 24px; height: 24px; border-radius: 8px; flex: none;
+    display: grid; place-items: center; font-size: 12px; font-weight: 700;
+    background: var(--brand-soft); color: var(--brand-ink);
+  }
+  .step-head h2 { font-size: 14.5px; }
+  .step-head .opt { font-size: 11.5px; color: var(--ink-3); font-weight: 600; margin-left: auto; }
+
+  /* ---------- Doktor seçimi ---------- */
+  .doc-pick { display: grid; gap: 9px; }
+  .doc-opt {
+    display: flex; align-items: center; gap: 12px;
+    padding: 13px 14px; border-radius: 14px;
+    background: #fff; border: 1.5px solid var(--line);
+    cursor: pointer; text-align: left; font-family: inherit; width: 100%;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+  }
+  .doc-opt:hover { border-color: #99f6e4; }
+  .doc-opt.sel {
+    border-color: var(--brand-2);
+    box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.12);
+    background: linear-gradient(180deg, #f0fdfa, #fff);
+  }
+  .doc-opt .av {
+    width: 40px; height: 40px; border-radius: 12px; flex: none;
+    display: grid; place-items: center; font-weight: 700; font-size: 13px;
+    background: linear-gradient(135deg, #e0f2fe, #ccfbf1); color: var(--brand-ink);
+  }
+  .doc-opt .nm { display: block; font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+  .doc-opt .sp { display: block; font-size: 12px; color: var(--ink-3); margin-top: 1px; }
+  .doc-opt .tick {
+    width: 22px; height: 22px; border-radius: 50%; flex: none;
+    border: 2px solid var(--line); display: grid; place-items: center;
+    color: transparent; transition: all 0.16s ease;
+  }
+  .doc-opt.sel .tick { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .doc-opt .tick svg { width: 12px; height: 12px; }
+
+  /* ---------- Gün seçimi ---------- */
+  .days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .days::-webkit-scrollbar { display: none; }
+  .day {
+    flex: none; width: 60px; padding: 10px 0; border-radius: 13px;
+    background: #fff; border: 1.5px solid var(--line); cursor: pointer;
+    font-family: inherit; text-align: center; transition: all 0.16s ease;
+  }
+  .day:hover { border-color: #99f6e4; }
+  .day.sel { background: linear-gradient(160deg, var(--brand), var(--brand-2)); border-color: transparent; color: #fff; box-shadow: 0 10px 20px -12px rgba(13,148,136,.9); }
+  .day .dow { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.65; }
+  .day .num { font-size: 17px; font-weight: 700; line-height: 1.25; }
+  .day .mon { font-size: 10.5px; opacity: 0.65; }
+
+  /* ---------- Saatler ---------- */
+  .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .slot-btn {
+    padding: 11px 0; border-radius: 12px; font-family: inherit;
+    font-size: 13.5px; font-weight: 700; cursor: pointer;
+    background: #fff; border: 1.5px solid var(--line); color: var(--ink-2);
+    transition: all 0.16s ease; font-variant-numeric: tabular-nums;
+  }
+  .slot-btn:hover:not(:disabled) { border-color: #99f6e4; color: var(--brand-ink); }
+  .slot-btn.sel { background: linear-gradient(160deg, var(--brand), var(--brand-2)); border-color: transparent; color: #fff; box-shadow: 0 10px 20px -12px rgba(13,148,136,.9); }
+  .slot-btn:disabled { background: var(--surface-2); color: #cbd5e1; cursor: not-allowed; text-decoration: line-through; }
+
+  /* ---------- Alt menü ---------- */
+  .tabbar {
+    position: sticky; bottom: 0; z-index: 30;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line);
+  }
+  .tab {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 8px; border-radius: 12px; border: none; background: none;
+    font-family: inherit; font-size: 11px; font-weight: 700; color: var(--ink-3);
+    cursor: pointer; transition: all 0.16s ease;
+  }
+  .tab svg { width: 19px; height: 19px; }
+  .tab.active { color: var(--brand-ink); background: var(--brand-soft); }
+
+  /* ---------- Randevu kartı ---------- */
+  .appt-card { padding: 15px 16px; display: grid; gap: 10px; }
+  .appt-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .appt-date { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+  .appt-meta { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+  .appt-time {
+    font-size: 15px; font-weight: 700; color: var(--brand-ink);
+    background: var(--brand-soft); padding: 5px 11px; border-radius: 9px;
+    font-variant-numeric: tabular-nums; flex: none;
+  }
+
+  .success {
+    text-align: center; padding: 26px 18px; display: grid; gap: 8px; justify-items: center;
+  }
+  .success .ring {
+    width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--ok-soft); color: var(--ok); margin-bottom: 4px;
+    animation: pop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .success .ring svg { width: 30px; height: 30px; }
+  @keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .success h3 { font-size: 17px; }
+  .success p { font-size: 13px; color: var(--ink-2); max-width: 300px; }
+  .success .detail {
+    margin-top: 8px; width: 100%; text-align: left; background: var(--surface-2);
+    border: 1px solid var(--line); border-radius: 13px; padding: 13px 15px; display: grid; gap: 7px;
+  }
+  .success .detail div { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+  .success .detail span:first-child { color: var(--ink-3); }
+  .success .detail span:last-child { font-weight: 600; text-align: right; }
+
+  .sticky-cta {
+    position: sticky; bottom: 76px; z-index: 20;
+    padding: 0 2px;
+  }
+  .sticky-cta .btn { width: 100%; padding: 14px; font-size: 15px; border-radius: 14px; }
+  /* Giriş yapılmadan diğer ekranlar ve sekme çubuğu görünmez */
+  .phone.locked .tabbar { display: none; }
+  .phone.locked .m-body { padding-bottom: 24px; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <header class="m-head">
+    <div class="m-brand">
+      <div class="m-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5.5c-1.5-1.6-3.2-2.3-4.8-1.9C5.4 4.1 4.2 6 4.2 8.4c0 1.4.3 2.6.7 3.9.3 1 .5 2 .6 3.1.1 1.5.4 2.6.9 3.3.5.7 1.2 1 1.9.8.7-.2 1.1-.8 1.3-1.8l.5-2.4c.2-1 .5-1.6 1.9-1.6s1.7.6 1.9 1.6l.5 2.4c.2 1 .6 1.6 1.3 1.8.7.2 1.4-.1 1.9-.8.5-.7.8-1.8.9-3.3.1-1.1.3-2.1.6-3.1.4-1.3.7-2.5.7-3.9 0-2.4-1.2-4.3-3-4.8-1.6-.4-3.3.3-4.8 1.9Z"/>
+        </svg>
+      </div>
+      <div>
+        <strong>Dentist Clinic</strong>
+        <span>Online Randevu</span>
+      </div>
+    </div>
+    <h1 id="mTitle">Randevu Al</h1>
+    <p id="mSub">Doktorunu ve saatini seç, hemen yerini ayır.</p>
+  </header>
+
+  <div class="m-body">
+    <!-- ================= RANDEVU AL ================= -->
+    <div id="tabBook" class="stack">
+      <section class="step">
+        <div class="step-head"><span class="step-no">1</span><h2>Doktor Seç</h2></div>
+        <div class="doc-pick" id="docPick"></div>
+      </section>
+
+      <section class="step">
+        <div class="step-head"><span class="step-no">2</span><h2>Tarih Seç</h2></div>
+        <div class="days" id="dayStrip"></div>
+        <input class="input" type="date" id="mDate" />
+      </section>
+
+      <section class="step">
+        <div class="step-head">
+          <span class="step-no">3</span><h2>Saat Seç</h2>
+          <span class="opt" id="slotCount"></span>
+        </div>
+        <div class="slots" id="slotGrid"></div>
+      </section>
+
+      <section class="step">
+        <div class="step-head"><span class="step-no">4</span><h2>Bilgilerin</h2></div>
+        <div class="card card-pad stack" style="gap:12px">
+          <div class="field">
+            <label for="mName">Ad Soyad *</label>
+            <input class="input" id="mName" placeholder="Ayşe Çelik" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="mPhone">Telefon *</label>
+            <input class="input" id="mPhone" type="tel" placeholder="0555 123 45 67" autocomplete="tel" inputmode="tel" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="mTc">TC Kimlik No</label>
+              <input class="input" id="mTc" placeholder="11 hane" maxlength="11" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="mEmail">E-posta</label>
+              <input class="input" id="mEmail" type="email" placeholder="ornek@eposta.com" autocomplete="email" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="mNotes">Not</label>
+            <textarea class="textarea" id="mNotes" placeholder="Şikayetiniz (opsiyonel)"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <div class="sticky-cta">
+        <button class="btn btn-primary" id="bookBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Randevuyu Onayla
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= RANDEVULARIM ================= -->
+    <div id="tabMine" class="stack hidden">
+      <div class="card card-pad stack" style="gap:12px">
+        <div class="field">
+          <label for="lookupPhone">Telefon numaranız</label>
+          <input class="input" id="lookupPhone" type="tel" placeholder="0555 123 45 67" inputmode="tel" />
+          <div class="hint">Randevularınızı görmek için kayıtlı telefon numaranızı girin.</div>
+        </div>
+        <button class="btn btn-primary" id="lookupBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Randevularımı Göster
+        </button>
+      </div>
+      <div id="mineList" class="stack"></div>
+    </div>
+
+    <!-- ================= BAŞARI ================= -->
+    <div id="tabDone" class="hidden">
+      <div class="card success">
+        <div class="ring">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h3>Randevunuz oluşturuldu</h3>
+        <p>Randevu bilgileriniz aşağıda. Değişiklik için kliniği arayabilirsiniz.</p>
+        <div class="detail" id="doneDetail"></div>
+        <button class="btn btn-ghost" id="doneAgain" style="margin-top:12px;width:100%">Yeni Randevu Al</button>
+      </div>
+    </div>
+    <!-- ================= GİRİŞ KAPISI (yalnızca oturum yokken) ================= -->
+    <div id="mGate" class="stack hidden">
+      <div class="card card-pad stack" id="mAuthCard" style="gap:12px">
+        <div class="hint" id="mGateNote">Randevu alabilmek için önce giriş yapın veya hesap oluşturun.</div>
+        <div class="auth-tabs" role="tablist" aria-label="Hesap oluştur veya giriş yap">
+          <button class="auth-tab active" id="mTabRegister" type="button" role="tab" aria-selected="true">Hesap Oluştur</button>
+          <button class="auth-tab" id="mTabLogin" type="button" role="tab" aria-selected="false">Giriş Yap</button>
+        </div>
+
+        <form class="stack" id="mRegisterForm" style="gap:12px">
+          <div class="auth-error" id="mRegisterError"></div>
+          <div class="field">
+            <label for="mRegName">Ad Soyad *</label>
+            <input class="input" id="mRegName" placeholder="Zeynep Kaya" required autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="mRegEmail">E-posta *</label>
+            <input class="input" id="mRegEmail" type="email" placeholder="ornek@eposta.com" required autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="mRegPhone">Telefon</label>
+            <input class="input" id="mRegPhone" type="tel" placeholder="0555 123 45 67" inputmode="tel" autocomplete="tel" />
+          </div>
+          <div class="field">
+            <label for="mRegPassword">Şifre *</label>
+            <input class="input" id="mRegPassword" type="password" placeholder="En az 8 karakter" required minlength="8" autocomplete="new-password" />
+          </div>
+          <div class="field">
+            <label for="mRegPassword2">Şifre (tekrar) *</label>
+            <input class="input" id="mRegPassword2" type="password" placeholder="••••••••" required minlength="8" autocomplete="new-password" />
+          </div>
+          <button class="btn btn-primary" type="submit" id="mRegisterBtn">Hesap Oluştur</button>
+        </form>
+
+        <form class="stack hidden" id="mLoginForm" style="gap:12px">
+          <div class="auth-error" id="mLoginError"></div>
+          <div class="field">
+            <label for="mLoginEmail">E-posta</label>
+            <input class="input" id="mLoginEmail" type="email" placeholder="ornek@eposta.com" required autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="mLoginPassword">Şifre</label>
+            <input class="input" id="mLoginPassword" type="password" placeholder="••••••••" required autocomplete="current-password" />
+          </div>
+          <button class="btn btn-primary" type="submit" id="mLoginBtn">Giriş Yap</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ================= HESAP (yalnızca giriş yapan kişinin bilgileri) ================= -->
+    <div id="tabAccount" class="stack hidden">
+      <div id="mAccountBox" class="stack"></div>
+    </div>
+  </div>
+
+  <nav class="tabbar">
+    <button class="tab active" data-tab="book">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2.5"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="10" y1="16" x2="14" y2="16"/></svg>
+      Randevu Al
+    </button>
+    <button class="tab" data-tab="mine">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Randevularım
+    </button>
+    <button class="tab" data-tab="account">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/></svg>
+      Hesap
+    </button>
+  </nav>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+const state = {
+  doctors: [],
+  doctorId: null,
+  date: null,
+  time: null,
+  slots: [],
+  tab: 'book'
+};
+
+function escapeHtml(v) {
+  return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const pad = (n) => String(n).padStart(2, '0');
+function isoDate(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+function today() { return isoDate(new Date()); }
+function addDays(base, n) { const d = new Date(base); d.setDate(d.getDate() + n); return d; }
+
+function fmtLong(iso) {
+  const d = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric', weekday: 'long' });
+}
+function initials(name) {
+  return String(name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+}
+
+function toast(message, kind = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast ${kind === 'ok' ? 'ok' : kind === 'err' ? 'err' : ''}`;
+  el.innerHTML = `<div>${escapeHtml(message)}</div>`;
+  $('#toasts').appendChild(el);
+  setTimeout(() => {
+    el.style.transition = 'opacity .25s ease, transform .25s ease';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(8px)';
+    setTimeout(() => el.remove(), 260);
+  }, 3400);
+}
+
+async function api(path, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  let res;
+  try {
+    res = await fetch(path, { ...options, headers });
+  } catch {
+    throw new Error('Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.');
+  }
+  const text = await res.text();
+  let data = null;
+  if (text) { try { data = JSON.parse(text); } catch { data = { error: text.slice(0, 200) }; } }
+  if (!res.ok) throw new Error((data && data.error) || `İstek başarısız (${res.status})`);
+  return data;
+}
+
+/* ---------- Sekmeler ---------- */
+const TAB_META = {
+  book: { t: 'Randevu Al', s: 'Doktorunu ve saatini seç, hemen yerini ayır.' },
+  mine: { t: 'Randevularım', s: 'Mevcut randevularınızı görüntüleyin.' },
+  account: { t: 'Hesabım', s: 'Hesap bilgileriniz.' }
+};
+
+function setTab(tab) {
+  state.tab = tab;
+  $$('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  $('#mGate').classList.add('hidden');
+  $('#tabBook').classList.toggle('hidden', tab !== 'book');
+  $('#tabMine').classList.toggle('hidden', tab !== 'mine');
+  $('#tabAccount').classList.toggle('hidden', tab !== 'account');
+  $('#tabDone').classList.add('hidden');
+  const meta = TAB_META[tab] || TAB_META.book;
+  $('#mTitle').textContent = meta.t;
+  $('#mSub').textContent = meta.s;
+  if (tab === 'mine') $('#lookupPhone').value = $('#mPhone').value.trim() || $('#lookupPhone').value;
+  if (tab === 'account') renderAccountBox();
+}
+$$('.tab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+/* ---------- Hesap oluştur / giriş ---------- */
+const ACCOUNT_KEY = 'dentist_mobile_account';
+
+function currentAccount() {
+  try {
+    return JSON.parse(localStorage.getItem(ACCOUNT_KEY) || 'null');
+  } catch {
+    return null;
+  }
+}
+
+// Hesap yoksa yalnızca giriş/kayıt kapısı açılır; sekmeler ve sekme çubuğu gizlenir
+function applyAuthGate() {
+  const locked = !currentAccount();
+  $('.phone').classList.toggle('locked', locked);
+  $('#mGate').classList.toggle('hidden', !locked);
+  if (locked) {
+    $('#tabBook').classList.add('hidden');
+    $('#tabMine').classList.add('hidden');
+    $('#tabAccount').classList.add('hidden');
+    $('#tabDone').classList.add('hidden');
+    $('#mTitle').textContent = 'Giriş Yap';
+    $('#mSub').textContent = 'Devam etmek için giriş yapın veya hesap oluşturun.';
+  }
+  return !locked;
+}
+
+function setAccountMode(mode) {
+  const isRegister = mode === 'register';
+  $('#mRegisterForm').classList.toggle('hidden', !isRegister);
+  $('#mLoginForm').classList.toggle('hidden', isRegister);
+  $('#mTabRegister').classList.toggle('active', isRegister);
+  $('#mTabLogin').classList.toggle('active', !isRegister);
+  $('#mTabRegister').setAttribute('aria-selected', String(isRegister));
+  $('#mTabLogin').setAttribute('aria-selected', String(!isRegister));
+  $('#mRegisterError').classList.remove('show');
+  $('#mLoginError').classList.remove('show');
+}
+
+$('#mTabRegister').addEventListener('click', () => setAccountMode('register'));
+$('#mTabLogin').addEventListener('click', () => setAccountMode('login'));
+
+function renderAccountBox() {
+  const box = $('#mAccountBox');
+  const account = currentAccount();
+  if (!account) {
+    box.innerHTML = '';
+    return;
+  }
+  const roleLabel = account.role === 'CLINIC_ADMIN' ? 'Klinik hesabı' : 'Hasta hesabı';
+  box.innerHTML = `
+    <div class="card card-pad stack" style="gap:12px">
+      <div class="row" style="gap:12px">
+        <span class="av" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:14px;background:linear-gradient(135deg,#e0f2fe,#ccfbf1);color:var(--brand-ink)">${escapeHtml(initials(account.name))}</span>
+        <span class="grow">
+          <strong style="display:block;font-size:15px">${escapeHtml(account.name)}</strong>
+          <span class="small muted">${escapeHtml(account.email)}</span>
+        </span>
+      </div>
+      <div class="detail">
+        <div><span>Ad Soyad</span><span>${escapeHtml(account.name)}</span></div>
+        <div><span>E-posta</span><span>${escapeHtml(account.email)}</span></div>
+        <div><span>Telefon</span><span>${escapeHtml(account.phone || '—')}</span></div>
+        <div><span>Hesap türü</span><span>${escapeHtml(roleLabel)}</span></div>
+      </div>
+      <button class="btn btn-danger btn-sm" id="mLogoutBtn" style="width:100%">Çıkış Yap</button>
+      ${account.role === 'CLINIC_ADMIN' ? '<a class="btn btn-ghost btn-sm" href="/" style="width:100%;justify-content:center">Klinik Paneline Git</a>' : ''}
+    </div>`;
+  $('#mLogoutBtn').addEventListener('click', () => {
+    localStorage.removeItem(ACCOUNT_KEY);
+    toast('Çıkış yapıldı.', 'ok');
+    renderAccountBox();
+    applyAuthGate();
+  });
+}
+
+$('#mRegisterForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('#mRegisterBtn');
+  const err = $('#mRegisterError');
+  err.classList.remove('show');
+
+  if ($('#mRegPassword').value !== $('#mRegPassword2').value) {
+    err.textContent = 'Şifreler birbiriyle eşleşmiyor.';
+    err.classList.add('show');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Hesap açılıyor…';
+  try {
+    const data = await api('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({
+        full_name: $('#mRegName').value.trim(),
+        email: $('#mRegEmail').value.trim(),
+        phone: $('#mRegPhone').value.trim(),
+        password: $('#mRegPassword').value
+      })
+    });
+    localStorage.setItem(ACCOUNT_KEY, JSON.stringify(data.user));
+    if (data.user.name) $('#mName').value = data.user.name;
+    if ($('#mRegPhone').value.trim()) $('#mPhone').value = $('#mRegPhone').value.trim();
+    $('#mRegisterForm').reset();
+    toast(`Hesabınız oluşturuldu. Hoş geldiniz, ${data.user.name}`, 'ok');
+    renderAccountBox();
+    applyAuthGate();
+    setTab('book');
+    loadDoctors();
+  } catch (error) {
+    err.textContent = error.message;
+    err.classList.add('show');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Hesap Oluştur';
+  }
+});
+
+$('#mLoginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('#mLoginBtn');
+  const err = $('#mLoginError');
+  err.classList.remove('show');
+  btn.disabled = true;
+  btn.textContent = 'Giriş yapılıyor…';
+  try {
+    const data = await api('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: $('#mLoginEmail').value.trim(), password: $('#mLoginPassword').value })
+    });
+    localStorage.setItem(ACCOUNT_KEY, JSON.stringify(data.user));
+    if (data.user.name) $('#mName').value = data.user.name;
+    $('#mLoginForm').reset();
+    toast(`Hoş geldiniz, ${data.user.name}`, 'ok');
+    renderAccountBox();
+    applyAuthGate();
+    setTab('book');
+    loadDoctors();
+  } catch (error) {
+    err.textContent = error.message;
+    err.classList.add('show');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Giriş Yap';
+  }
+});
+
+/* ---------- Doktorlar ---------- */
+async function loadDoctors() {
+  const box = $('#docPick');
+  box.innerHTML = '<div class="card card-pad"><div class="row"><span class="spinner"></span><span class="muted small">Doktorlar yükleniyor…</span></div></div>';
+  try {
+    state.doctors = await api('/api/doctors');
+    if (!state.doctors.length) {
+      box.innerHTML = '<div class="card card-pad muted small">Şu anda randevu alınabilecek doktor bulunmuyor.</div>';
+      return;
+    }
+    state.doctorId = state.doctors[0].id;
+    renderDoctors();
+    await loadSlots();
+  } catch (error) {
+    box.innerHTML = `<div class="card card-pad muted small">${escapeHtml(error.message)}</div>`;
+  }
+}
+
+function renderDoctors() {
+  $('#docPick').innerHTML = state.doctors.map((d) => `
+    <button class="doc-opt ${d.id === state.doctorId ? 'sel' : ''}" data-doc="${d.id}">
+      <span class="av">${escapeHtml(initials(d.full_name))}</span>
+      <span class="grow">
+        <span class="nm">${escapeHtml(d.title)} ${escapeHtml(d.full_name)}</span>
+        <span class="sp">${escapeHtml(d.specialty)}</span>
+      </span>
+      <span class="tick">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </span>
+    </button>`).join('');
+
+  $$('[data-doc]').forEach((btn) => btn.addEventListener('click', async () => {
+    state.doctorId = Number(btn.dataset.doc);
+    state.time = null;
+    renderDoctors();
+    await loadSlots();
+  }));
+}
+
+/* ---------- Gün şeridi ---------- */
+function renderDays() {
+  const strip = $('#dayStrip');
+  const base = new Date();
+  const items = [];
+  for (let i = 0; i < 10; i += 1) {
+    const d = addDays(base, i);
+    const iso = isoDate(d);
+    const dow = d.toLocaleDateString('tr-TR', { weekday: 'short' });
+    const mon = d.toLocaleDateString('tr-TR', { month: 'short' });
+    items.push(`
+      <button class="day ${iso === state.date ? 'sel' : ''}" data-day="${iso}">
+        <div class="dow">${i === 0 ? 'Bugün' : escapeHtml(dow)}</div>
+        <div class="num">${d.getDate()}</div>
+        <div class="mon">${escapeHtml(mon)}</div>
+      </button>`);
+  }
+  strip.innerHTML = items.join('');
+  $$('[data-day]').forEach((btn) => btn.addEventListener('click', async () => {
+    state.date = btn.dataset.day;
+    state.time = null;
+    $('#mDate').value = state.date;
+    renderDays();
+    await loadSlots();
+  }));
+}
+
+/* ---------- Saatler ---------- */
+async function loadSlots() {
+  const grid = $('#slotGrid');
+  const count = $('#slotCount');
+  if (!state.doctorId || !state.date) {
+    grid.innerHTML = '<div class="muted small" style="grid-column:1/-1">Önce doktor ve tarih seçin.</div>';
+    count.textContent = '';
+    return;
+  }
+  grid.innerHTML = '<div class="row" style="grid-column:1/-1"><span class="spinner"></span><span class="muted small">Saatler yükleniyor…</span></div>';
+  count.textContent = '';
+  try {
+    const data = await api(`/api/doctors/${state.doctorId}/hours?date=${encodeURIComponent(state.date)}`);
+    state.slots = data.slots || [];
+    const free = state.slots.filter((s) => s.can_book);
+    count.textContent = `${free.length} müsait`;
+    if (!state.slots.length) {
+      grid.innerHTML = '<div class="muted small" style="grid-column:1/-1">Bu doktor için tanımlı saat yok.</div>';
+      return;
+    }
+    grid.innerHTML = state.slots.map((s) => `
+      <button class="slot-btn ${s.time_slot === state.time ? 'sel' : ''}" data-slot="${escapeHtml(s.time_slot)}" ${s.can_book ? '' : 'disabled'}>
+        ${escapeHtml(s.time_slot)}
+      </button>`).join('');
+    $$('[data-slot]').forEach((btn) => btn.addEventListener('click', () => {
+      state.time = btn.dataset.slot;
+      $$('[data-slot]').forEach((b) => b.classList.toggle('sel', b.dataset.slot === state.time));
+    }));
+    if (!free.length) {
+      grid.insertAdjacentHTML('afterend', '');
+    }
+  } catch (error) {
+    grid.innerHTML = `<div class="muted small" style="grid-column:1/-1">${escapeHtml(error.message)}</div>`;
+  }
+}
+
+/* ---------- Randevu oluştur ---------- */
+$('#bookBtn').addEventListener('click', async () => {
+  const btn = $('#bookBtn');
+  const name = $('#mName').value.trim();
+  const phone = $('#mPhone').value.trim();
+
+  if (!state.doctorId) return toast('Lütfen bir doktor seçin.', 'err');
+  if (!state.date) return toast('Lütfen bir tarih seçin.', 'err');
+  if (!state.time) return toast('Lütfen bir saat seçin.', 'err');
+  if (!name || !phone) return toast('Ad soyad ve telefon zorunludur.', 'err');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner" style="border-color:rgba(255,255,255,.4);border-top-color:#fff"></span> Kaydediliyor…';
+  try {
+    const created = await api('/api/appointments', {
+      method: 'POST',
+      body: JSON.stringify({
+        doctor_id: state.doctorId,
+        appointment_date: state.date,
+        appointment_time: state.time,
+        patient_name: name,
+        patient_phone: phone,
+        patient_tc: $('#mTc').value.trim(),
+        patient_email: $('#mEmail').value.trim(),
+        notes: $('#mNotes').value.trim()
+      })
+    });
+    showDone(created);
+  } catch (error) {
+    toast(error.message, 'err');
+    await loadSlots();
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Randevuyu Onayla';
+  }
+});
+
+function showDone(appt) {
+  $('#doneDetail').innerHTML = `
+    <div><span>Tarih</span><span>${escapeHtml(fmtLong(appt.appointment_date))}</span></div>
+    <div><span>Saat</span><span>${escapeHtml(appt.appointment_time)}</span></div>
+    <div><span>Doktor</span><span>${escapeHtml((appt.doctor_title || '') + ' ' + appt.doctor_name)}</span></div>
+    <div><span>Hasta</span><span>${escapeHtml(appt.patient_name)}</span></div>
+    <div><span>Durum</span><span>Aktif</span></div>`;
+  $('#tabBook').classList.add('hidden');
+  $('#tabMine').classList.add('hidden');
+  $('#tabAccount').classList.add('hidden');
+  $('#tabDone').classList.remove('hidden');
+  $('#mTitle').textContent = 'Randevu Onayı';
+  $('#mSub').textContent = 'Randevunuz başarıyla oluşturuldu.';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  state.time = null;
+  loadSlots();
+}
+
+$('#doneAgain').addEventListener('click', () => {
+  setTab('book');
+  $('#mNotes').value = '';
+  loadSlots();
+});
+
+/* ---------- Randevularım ---------- */
+$('#lookupBtn').addEventListener('click', async () => {
+  const phone = $('#lookupPhone').value.trim();
+  const box = $('#mineList');
+  if (!phone) return toast('Telefon numaranızı girin.', 'err');
+  box.innerHTML = '<div class="card card-pad"><div class="row"><span class="spinner"></span><span class="muted small">Aranıyor…</span></div></div>';
+  try {
+    const rows = await api(`/api/appointments?phone=${encodeURIComponent(phone)}`);
+    if (!rows.length) {
+      box.innerHTML = '<div class="card card-pad muted small">Bu telefon numarasıyla kayıtlı randevu bulunamadı.</div>';
+      return;
+    }
+    box.innerHTML = rows.map((a) => `
+      <div class="card appt-card">
+        <div class="appt-top">
+          <div>
+            <div class="appt-date">${escapeHtml(fmtLong(a.appointment_date))}</div>
+            <div class="appt-meta">${escapeHtml((a.doctor_title || '') + ' ' + a.doctor_name)} · ${escapeHtml(a.doctor_specialty || '')}</div>
+          </div>
+          <span class="appt-time">${escapeHtml(a.appointment_time)}</span>
+        </div>
+        <div class="row-between">
+          <span class="badge ${a.status === 'AKTIF' ? 'badge-aktif' : a.status === 'IPTAL' ? 'badge-iptal' : 'badge-tamamlandi'}">
+            ${a.status === 'AKTIF' ? 'Aktif' : a.status === 'IPTAL' ? 'İptal' : 'Tamamlandı'}
+          </span>
+          ${a.status === 'AKTIF' ? `<button class="btn btn-danger btn-sm" data-cancel="${a.id}">İptal Et</button>` : ''}
+        </div>
+      </div>`).join('');
+
+    $$('[data-cancel]', box).forEach((btn) => btn.addEventListener('click', async () => {
+      if (!window.confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?')) return;
+      btn.disabled = true;
+      try {
+        await api(`/api/appointments/${btn.dataset.cancel}/cancel`, {
+          method: 'PATCH',
+          body: JSON.stringify({ phone: $('#lookupPhone').value.trim() })
+        });
+        toast('Randevunuz iptal edildi.', 'ok');
+        $('#lookupBtn').click();
+      } catch (error) {
+        toast(error.message, 'err');
+        btn.disabled = false;
+      }
+    }));
+  } catch (error) {
+    box.innerHTML = `<div class="card card-pad muted small">${escapeHtml(error.message)}</div>`;
+  }
+});
+
+/* ---------- Başlangıç ---------- */
+(function boot() {
+  state.date = today();
+  $('#mDate').value = state.date;
+  $('#mDate').min = today();
+  $('#mDate').addEventListener('change', async () => {
+    if (!$('#mDate').value) return;
+    state.date = $('#mDate').value;
+    state.time = null;
+    renderDays();
+    await loadSlots();
+  });
+  renderDays();
+  applyAuthGate();
+  if (currentAccount()) loadDoctors();
+})();
+</script>
+</body>
+</html>
